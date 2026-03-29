@@ -16,10 +16,6 @@ func New(repo contracts.OrderRepository) *Interactor {
 	return &Interactor{repo: repo}
 }
 
-// Execute completes all orders concurrently.
-// All errors are collected (not just the last one) and returned together.
-// Writing to lastErr from multiple goroutines without synchronisation is a
-// data race; we use a mutex-protected slice instead.
 func (uc *Interactor) Execute(ctx context.Context, orderIDs []string) error {
 	var (
 		wg   sync.WaitGroup
@@ -61,7 +57,6 @@ func (uc *Interactor) Execute(ctx context.Context, orderIDs []string) error {
 		return nil
 	}
 
-	// Return a combined error so the caller sees ALL failures, not just one.
 	combined := errs[0]
 	for _, e := range errs[1:] {
 		combined = fmt.Errorf("%w; %w", combined, e)

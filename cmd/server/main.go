@@ -36,10 +36,8 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	// POST /orders/{id}/complete
 	mux.HandleFunc("/orders/", func(w http.ResponseWriter, r *http.Request) {
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
-		// /orders/{id}/complete
 		if len(parts) == 3 && parts[2] == "complete" && r.Method == http.MethodPost {
 			orderID := parts[1]
 			if err := completeUC.Execute(r.Context(), orderID); err != nil {
@@ -49,7 +47,6 @@ func main() {
 			jsonOK(w, map[string]string{"status": "completed", "order_id": orderID})
 			return
 		}
-		// /orders/{id}/transfer
 		if len(parts) == 3 && parts[2] == "transfer" && r.Method == http.MethodPost {
 			orderID := parts[1]
 			var body struct {
@@ -69,7 +66,6 @@ func main() {
 		http.NotFound(w, r)
 	})
 
-	// POST /orders/bulk-complete
 	mux.HandleFunc("/orders/bulk-complete", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -89,7 +85,6 @@ func main() {
 		jsonOK(w, map[string]any{"status": "ok", "completed": len(body.OrderIDs)})
 	})
 
-	// GET /healthz
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
 		if err := db.PingContext(r.Context()); err != nil {
 			jsonError(w, "db unavailable", http.StatusServiceUnavailable)
@@ -105,8 +100,6 @@ func main() {
 	}
 }
 
-// openDB retries the connection for up to 15 seconds (useful when the DB
-// container starts slower than the app container).
 func openDB(dsn string) (*sql.DB, error) {
 	db, err := sql.Open("postgres", dsn)
 	if err != nil {

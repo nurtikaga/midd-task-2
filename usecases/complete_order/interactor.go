@@ -21,12 +21,10 @@ func (uc *Interactor) Execute(ctx context.Context, orderID string) error {
 		return fmt.Errorf("complete_order: retrieve: %w", err)
 	}
 
-	// Domain rule is applied on the pure domain entity.
 	if err := order.Complete(); err != nil {
 		return fmt.Errorf("complete_order: %w", err)
 	}
 
-	// Persistence is delegated to the repo, which wraps it in a transaction.
 	if err := uc.repo.CompleteInTx(ctx, order); err != nil {
 		return fmt.Errorf("complete_order: persist: %w", err)
 	}

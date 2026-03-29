@@ -9,12 +9,10 @@ import (
 	"github.com/nurtikaga/midd-task-2/domain"
 )
 
-// OrderRepo is the Postgres implementation of contracts.OrderRepository.
 type OrderRepo struct {
 	db *sql.DB
 }
 
-// New creates a new OrderRepo backed by the given *sql.DB.
 func New(db *sql.DB) *OrderRepo {
 	return &OrderRepo{db: db}
 }
@@ -42,8 +40,6 @@ func (r *OrderRepo) Update(ctx context.Context, order *domain.Order) error {
 	return nil
 }
 
-// CompleteInTx wraps the status update in a transaction so partial writes
-// can never leak through.
 func (r *OrderRepo) CompleteInTx(ctx context.Context, order *domain.Order) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -63,9 +59,6 @@ func (r *OrderRepo) CompleteInTx(ctx context.Context, order *domain.Order) error
 	return tx.Commit()
 }
 
-// TransferInTx atomically updates the customer and records the audit log.
-// If the audit log write fails the order update is also rolled back —
-// fixing the transaction integrity bug from the original code.
 func (r *OrderRepo) TransferInTx(ctx context.Context, order *domain.Order, newCustomerID string) error {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
